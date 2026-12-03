@@ -287,10 +287,10 @@ experiment generic_exp mode:gui virtual: true {
 		
 		display base_farmer_indicators renderer: 2d toolbar: false antialias: true virtual: true{
 			
-			chart first(Avg_net_income).legend + " (" + first(Avg_net_income).unit +")" kind: histogram  visible: not empty(seasons_str) size: {1.0, 0.5} position:{0.0,0.0}{
+			chart first(Avg_net_income).legend + " (" + first(Avg_net_income).unit +")" kind: histogram  visible: not empty(seasons_str) size: {#display_width, 0.5} position:{0.0,0.0}{
 				datalist legend:list(seasons_str) value: season_values[first(Avg_net_income).legend] color: color_values[first(Avg_net_income).legend];
 			}
-			chart first(Avg_yield).legend  +" (" + first(Avg_yield).unit +")" kind: histogram visible: not empty(seasons_str) size: {1.0, 0.5} position:{0.0,0.5}{
+			chart first(Avg_yield).legend  +" (" + first(Avg_yield).unit +")" kind: histogram visible: not empty(seasons_str) size: {#display_width, 0.5} position:{0.0,0.5}{
 				datalist legend:list(seasons_str) value: season_values[first(Avg_yield).legend] color: color_values[first(Avg_yield).legend];
 			
 			}
@@ -298,20 +298,20 @@ experiment generic_exp mode:gui virtual: true {
 		}
 		display base_environment_indicators renderer: 2d toolbar: false antialias: true virtual: true {
 			
-			chart first(Avg_irrigation_usage).legend +  " (" + first(Avg_irrigation_usage).unit +")" kind: histogram  visible: not empty(seasons_str) size: {1.0, 0.5} position:{0.0,0.0}{
+			chart first(Avg_irrigation_usage).legend +  " (" + first(Avg_irrigation_usage).unit +")" kind: histogram  visible: not empty(seasons_str) size: {#display_width, 0.5} position:{0.0,0.0}{
 				datalist legend:list(seasons_str) value: season_values[first(Avg_irrigation_usage).legend] color: color_values[first(Avg_irrigation_usage).legend];
 			}
-			chart first(Avg_methane).legend +  " (" + first(Avg_methane).unit +")" kind: histogram visible: not empty(seasons_str) size: {1.0, 0.5} position:{0.0,0.5}{
+			chart first(Avg_methane).legend +  " (" + first(Avg_methane).unit +")" kind: histogram visible: not empty(seasons_str) size: {#display_width, 0.5} position:{0.0,0.5}{
 				datalist legend:list(seasons_str) value: season_values[first(Avg_methane).legend] color: color_values[first(Avg_methane).legend];
 			
 			}
 		}
 		display base_input_indicators renderer: 2d toolbar: false antialias: true virtual: true {
 			
-			chart first(Avg_pesticide_applications).legend+ " (" + first(Avg_pesticide_applications).unit +")" kind: histogram  visible: not empty(seasons_str) size: {1.0, 0.5} position:{0.0,0.0}{
+			chart first(Avg_pesticide_applications).legend+ " (" + first(Avg_pesticide_applications).unit +")" kind: histogram  visible: not empty(seasons_str) size: {#display_width, 0.5} position:{0.0,0.0}{
 				datalist legend:list(seasons_str) value: season_values[first(Avg_pesticide_applications).legend] color: color_values[first(Avg_pesticide_applications).legend];
 			}
-			chart first(Avg_fertilizer_usage).legend + " (" + first(Avg_fertilizer_usage).unit +")" kind: histogram visible: not empty(seasons_str) size: {1.0, 0.5} position:{0.0,0.5}{
+			chart first(Avg_fertilizer_usage).legend + " (" + first(Avg_fertilizer_usage).unit +")" kind: histogram visible: not empty(seasons_str) size: {#display_width, 0.5} position:{0.0,0.5}{
 				datalist legend:list(seasons_str) value: season_values[first(Avg_fertilizer_usage).legend] color: color_values[first(Avg_fertilizer_usage).legend];
 			
 			}
