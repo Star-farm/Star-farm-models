@@ -269,15 +269,18 @@ global {
 	
 }
 
-experiment ReinforcementLearning title: "Reinforcement Learning" type:gui parent: generic_exp {	
+experiment ReinforcementLearning title: "Reinforcement Learning" mode:gui parent: generic_exp {	
 
 	action _init_() {
 		
-		day_start_of_year <- 300;
-		starting_date <- date([2025,1,1]) add_days (day_start_of_year -1);
-		use_weather_generator <- true;	
-		use_dynamic_market <- true;
-		create AbstractStarFarm_model (province:DONG_THAP,simple_spatial_data:true, custom_practices: true, add_market_retroaction: true);
+		create AbstractStarFarm_model (province:simulation.DONG_THAP,simple_spatial_data:true, custom_practices: true, add_market_retroaction: true,
+			
+					day_start_of_year :300,
+		starting_date :date([2025,1,1]) add_days (300 -1),
+		use_weather_generator:true,
+		use_dynamic_market :true
+			
+		);
 	}
 	
 	output {		

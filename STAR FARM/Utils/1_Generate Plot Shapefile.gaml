@@ -87,7 +87,7 @@ species plot {
 	}
 }
 
-experiment CleanShapefile_simple type: gui {
+experiment CleanShapefile_simple mode: gui {
 	action _init_(){
 		create simulation(simple_data_mode: true);
 	}
@@ -100,7 +100,7 @@ experiment CleanShapefile_simple type: gui {
 }
 
 
-experiment CleanShapefile type: gui {
+experiment CleanShapefile mode: gui {
 	output {
 		display current_map {
 			species plot;

@@ -81,6 +81,6 @@ global {
     }
 }
 
-experiment RunTransformation type: gui {
+experiment RunTransformation mode: gui {
     // Cette expérience ne sert qu'à exécuter le bloc 'init' du global
 }

@@ -78,50 +78,40 @@ global  {
 		
 }  
 
-experiment test_strategy type: batch until: end_of_sim repeat: 20 keep_seed: true {
+
+experiment basic_exploration mode: batch until: end_of_sim {
+	parameter "weather scenario" var: weather_scenario  ;
+	
+	parameter "market scenario" var: market_scenario   ;
+	
+	parameter mode_batch var:mode_batch init: true explore: false;
+	parameter save_results var:save_results init: true explore: false;
+	parameter save_yield_income_per_plots var:save_yield_income_per_plots init: true explore: false;
+	parameter write_results var:write_results init: false explore: false;
+	
+	parameter innovation_diffusion_model var:innovation_diffusion_model init: NONE explore: false;
+	parameter starting_date var:starting_date init: date([start_year,1,1]) add_days (day_start_of_year -1) explore: false;
+	parameter use_weather_generator var:use_weather_generator init: true explore: false;
+	parameter use_dynamic_market var:use_dynamic_market init: true explore: false;
+	
+	init { 
+		gama.pref_parallel_threads <- 20;
+	}
+	
+}
+
+experiment test_strategy parent: basic_exploration mode: batch until: end_of_sim repeat: 20 keep_seed: true {
 	method exploration 
-	with: ([["possible_practices"::[OMRH::1.0], "weather_scenario"::PESSIMISTIC,	"market_scenario"::STANDARD]]);
+	with: ([["possible_practices"::[simulation.OMRH::1.0], "weather_scenario"::simulation.PESSIMISTIC,	"market_scenario"::simulation.STANDARD]]);
 	
 	
 	parameter possible_practices var: possible_practices <- [BAU_3S_AWD::1.0] among:[[BAU_3S_AWD::1.0]];
-	parameter "weather scenario" var: weather_scenario  ;
 	
-	parameter "market scenario" var: market_scenario   ;
-	
-	init { 
-		mode_batch <- true;
-		save_results <- true; 
-		gama.pref_parallel_simulations_all <- false;
-		gama.pref_parallel_threads <- 5;
-		
-		write_results <- true;
-		day_start_of_year <- 300;
-		starting_date <- date([2027,1,1]) add_days (day_start_of_year -1);
-		use_weather_generator <- true;	
-		use_dynamic_market <- true;
-		
-	}
 } 
 
-experiment explore_strategies type: batch until: end_of_sim repeat: 20 keep_seed: true {
+experiment explore_strategies  parent: basic_exploration mode: batch until: end_of_sim repeat: 20 keep_seed: true {
 	//method exploration;
 	parameter possible_practices var: possible_practices <- [BAU_3S::1.0] among:[[BAU_3S:: 1.0],[OMRH::1.0],[BAU_3S_AWD::1.0],[BAU_2S::1.0]];
-	parameter "weather scenario" var: weather_scenario  ;
-	 
-	parameter "market scenario" var: market_scenario   ;
 	
-	init { 
-		mode_batch <- true;
-		save_yield_income_per_plots <- true;
-		save_results <- true; 
-		gama.pref_parallel_simulations_all <- false;
-		gama.pref_parallel_threads <- 20;
-		
-		write_results <- false;
-		day_start_of_year <- 300;
-		starting_date <- date([2026,1,1]) add_days (day_start_of_year -1);
-		use_weather_generator <- true;	
-		use_dynamic_market <- true;
-		
-	}
+	
 }

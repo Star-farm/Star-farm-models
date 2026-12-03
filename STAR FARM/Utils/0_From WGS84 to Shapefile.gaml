@@ -43,7 +43,7 @@ species Station_agent {
     }
 }
 
-experiment fromWgs84toShapefile type: gui {
+experiment fromWgs84toShapefile mode: gui {
 	/** Insert here the definition of the input and output of the model */
 	output {
 		display map {

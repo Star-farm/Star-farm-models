@@ -63,7 +63,7 @@ global {
 // ----------------------------------------------------------------------
 // EXPERIMENT: Full Matrix Exploration (Baseline vs Adaptation x Climate)
 // ----------------------------------------------------------------------
-experiment explore_scenario1 type: batch until: end_of_sim repeat: 20 keep_seed: true {
+experiment explore_scenario1 mode: batch until: end_of_sim repeat: 20 keep_seed: true {
     parameter "Practice Strategy" var: possible_practices <- [STRAT_BASE_OM18::1.0] among: [
         [STRAT_BASE_OM18::1.0], 
         [STRAT_ADAPT_OM9582::1.0]
@@ -71,17 +71,17 @@ experiment explore_scenario1 type: batch until: end_of_sim repeat: 20 keep_seed:
     parameter "Weather Scenario" var: weather_scenario;
     parameter "Province" var: province;
 
-    init {
-        mode_batch <- true;
-        save_yield_income_per_plots <- true;
-        save_results <- true;
-        write_results <- false;
-        gama.pref_parallel_simulations_all <- false;
-        gama.pref_parallel_threads <- 20;
-
-        day_start_of_year <- 300;
-        starting_date <- date([start_year, 1, 1]) add_days (day_start_of_year - 1);
-        use_weather_generator <- true;
-        use_dynamic_market <- true;
-    }
+	parameter mode_batch var:mode_batch init: true explore: false;
+	parameter save_yield_income_per_plots var:save_yield_income_per_plots init: true explore: false;
+	parameter save_results var:save_results init: true explore: false;
+	parameter write_results var:write_results init: false explore: false;
+	
+	parameter innovation_diffusion_model var:innovation_diffusion_model init: NONE explore: false;
+	parameter starting_date var:starting_date init: date([start_year,1,1]) add_days (day_start_of_year -1) explore: false;
+	parameter use_weather_generator var:use_weather_generator init: true explore: false;
+	parameter use_dynamic_market var:use_dynamic_market init: true explore: false;
+	
+	init { 
+		gama.pref_parallel_threads <- 20;
+	}
 }

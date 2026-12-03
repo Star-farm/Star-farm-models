@@ -15,7 +15,7 @@ import "Generic Experiment.experiment"
 // ======================================================================
  
 
-experiment Simple_experiment title: "Simple experiment" type:gui parent: generic_exp {	
+experiment Simple_experiment title: "Simple experiment" mode:gui parent: generic_exp {	
 
 	output {		
 		layout horizontal([vertical([3::5000,1::5000])::5000,vertical([2::5000,0::5000])::5000]) tabs:true editors: false;

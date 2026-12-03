@@ -373,7 +373,7 @@ species Weather {
 	 	if not( current_date in _temp_min.keys) {
 	 		if not (mode_batch) {
 	 			ask world {
-	 				do pause();
+	 				experiment.pause();
 	 			} 
 	 		} else {
 	 			ask world {do compute_fitness();}
