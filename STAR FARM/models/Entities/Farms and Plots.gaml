@@ -349,11 +349,11 @@ species Plot {
 	bool has_shifted_to_shrimp <- false;
 
 	/**
-	 * Reflex: check_salinity_threshold_shift
+	 * Reflex: check_salinity_threshold_shift 
 	 * If canal water salinity exceeds 4 g/L for more than 10 consecutive days during the dry season,
 	 * the plot shifts dynamically from continuous rice to a Rice-Shrimp-Pineapple rotation.
 	 */
-	reflex check_salinity_threshold_shift when: not has_shifted_to_shrimp and ("Rice_Shrimp_Pineapple" in practices.keys) {
+	reflex check_salinity_threshold_shift when: adpatative_to_shrimp and not has_shifted_to_shrimp and ("Rice_Shrimp_Pineapple" in practices.keys) {
 		// Evaluate raw canal salinity (before polder gate attenuation)
 		float raw_canal_salinity <- my_cell.salinity_level / max(0.1, (1.0 - my_cell.current_protection_coefficient));
 		

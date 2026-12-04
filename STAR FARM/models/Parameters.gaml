@@ -11,7 +11,7 @@ model STARFARM
 import "Visual_Parameters.gaml"
 
 global {
-	string province <- BEN_TRE;
+	string province <- DONG_THAP;
 	
 	float step <- 1 #day;
 	
@@ -59,8 +59,9 @@ global {
 	float neighbor_distance <- 10.0;
 	
 	 	
-    map<string, float> possible_practices <- [BAU_3S::0.0, OMRH::0.0, RICE_SHRIMP::1.0];
-    
+    map<string, float> possible_practices <- [BAU_3S::0.5, OMRH::0.5, RICE_SHRIMP::0.0];
+// map<string, float> possible_practices <- [BAU_3S::0.0, OMRH::0.0, RICE_SHRIMP::1.0];
+   
    
 	map<string,string> plots_to_keep <- [];
 		
@@ -307,6 +308,9 @@ global {
 	// =========================================================
 	// 7. AQUACULTURE & RICE-SHRIMP PARAMETERS
 	// =========================================================
+	
+	bool adpatative_to_shrimp <- false; 
+	
 	float initial_aqua_biomass <- 2.0;            // Initial biomass at stocking (g/m² = 20 kg/ha)
 	float min_aqua_survival_biomass <- 0.5;       // Minimum biomass threshold before pond collapse (g/m²)
 	float base_aqua_mortality_rate <- 0.003;      // Natural daily mortality rate (0.3%/day)

@@ -230,7 +230,7 @@ experiment generic_exp mode:gui virtual: true {
 		output {
 		
 		display base_map axes: false toolbar: false virtual: true renderer: 3d{
-		overlay position: overlayPos size: {0.45, 0.42} background: background_color transparency: 0.0 border: background_color rounded: true visible: show_overlay {			 
+		overlay position: overlayPos size: {270#px, 330#px} background: background_color transparency: 0.3 border: background_color rounded: true visible: show_overlay {			 
 			point legendPos <- overlayPos + {15#px, 25#px};
 			float spaceY <- 32#px;
 			
