@@ -33,8 +33,8 @@ global {
                 do generate_scenario(BASELINE_WEATHER, start_year, end_year, 0.5, 1.0, 1.2, 0.0, 0, 0, prob_el_nino, prob_la_nina, el_nino_temp_offset, el_nino_rain_modifier);
             }
             match EL_NINO_2027 {
-                // El Niño 2027: Delayed monsoon (+30d), early dry-season heat waves, Mekong flow deficit
-                do generate_scenario(EL_NINO_2027, start_year, end_year, 2.5, 4.5, 1.6, 0.06, 30, 20, 0.40, 0.10, 1.5, 2.0);
+                // El Niño 2027: Delayed monsoon (+30d), severe El Niño rainfall deficit (0.50), early dry-season heat waves, Mekong flow deficit
+                do generate_scenario(EL_NINO_2027, start_year, end_year, 2.5, 4.5, 1.6, 0.06, 30, 20, 0.40, 0.10, 1.5, 0.50);
             }
         }
 
@@ -57,7 +57,7 @@ global {
         
        	output_folder <- "../../../scenario 1/" + province+ "/"+ first(possible_practices.keys) + "-"+weather_scenario;
 			
-    }
+    } 
 }
 
 // ----------------------------------------------------------------------
@@ -66,7 +66,7 @@ global {
 experiment explore_scenario1 mode: batch until: end_of_sim repeat: 20 keep_seed: true {
     parameter "Practice Strategy" var: possible_practices <- [STRAT_BASE_OM18::1.0] among: [
         [STRAT_BASE_OM18::1.0], 
-        [STRAT_ADAPT_OM9582::1.0]
+        [STRAT_ADAPT_SHIFT15D::1.0]
     ];
     parameter "Weather Scenario" var: weather_scenario;
     parameter "Province" var: province;

@@ -1,7 +1,7 @@
 /**
 * Name: Scenario2_exploration
 * Author: Patrick Taillandier
-* Description: Exploration of Scenario 2 (Sustainable Intensification 1M5R vs BAU Preventive)
+* Description: Exploration of Scenario 2 (Crop Protection: Preventive Calendar Spraying vs. Adaptive Threshold Rule)
 */
 
 model Scenario2_exploration
@@ -31,7 +31,7 @@ global {
             the_market <- self;
         }
 
-        ask the_market {
+        ask the_market { 
             do generate_data(start_year, end_year);
         }
         output_folder <- "../../../scenario 2/" + province+ "/"+ first(possible_practices.keys) + "-"+weather_scenario;
@@ -45,10 +45,10 @@ global {
 // ----------------------------------------------------------------------
 experiment explore_scenario2 mode: batch until: end_of_sim repeat: 20 keep_seed: true {
     
-    // Compare the two branches defined in the Scenario
+    // Compare the two crop protection branches (ceteris paribus)
     parameter "Evaluated Practice" var: possible_practices <- [STRAT_BAU_PREVENTIVE::1.0] among: [
         [STRAT_BAU_PREVENTIVE::1.0], 
-        [STRAT_1M5R_ADAPTIVE::1.0]
+        [STRAT_BAU_ADAPTIVE::1.0]
     ];
     
     parameter "Weather Scenario" var: weather_scenario <- BASELINE_WEATHER;

@@ -479,7 +479,6 @@ species Pesticide_application_practice parent: Practice {
     	if (mechanical) {
         	plot.the_farmer.mechanization_costs <- plot.the_farmer.mechanization_costs + cost_service_drone_spray;
         }
-        plot.the_farmer.accumulated_labor_hours <- plot.the_farmer.accumulated_labor_hours + labor;
 	}  
 }
 
@@ -499,7 +498,7 @@ species Input_use_practice parent: Practice {
 		       and not plot.associated_crop.is_aquaculture
 		       and not plot.associated_crop.is_dead
 		       and plot.associated_crop.nitrogen_stock < (plot.trigger_threshold * (1.0 + soil_degradation))
-		       and plot.total_fertilizer_applied < dynamic_n_goal 
+		       and plot.total_fertilizer_applied < plot.target_nitrogen 
 		       and plot.associated_crop.growth_stage < n_late_stage_limit;
 	}
 	

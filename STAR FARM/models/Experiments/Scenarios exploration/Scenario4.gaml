@@ -1,7 +1,7 @@
 /**
 * Name: Scenario4_exploration
 * Author: Patrick Taillandier
-* Description: Exploration of Scenario 4 (Market Dynamics, +30% Input Price Shock & Cooperative Contracts vs Middlemen)
+* Description: Exploration of Scenario 4 (Market Dynamics, +30% Input Price Shock & Cooperative Off-take Contracts vs Spot Middlemen)
 */
 
 model Scenario4_exploration
@@ -12,7 +12,7 @@ global {
     int start_year <- 2028;
     int end_year <- 2045;
     
-    // Cross-provincial scope: Dong Thap (Rice + Mango), An Giang (Rice + Pineapple), Vinh Long (Rice + Coconut)
+    // Cross-provincial scope: Dong Thap, An Giang, Vinh Long
     string province <- DONG_THAP among: [DONG_THAP, AN_GIANG, VINH_LONG];
 
     // Weather Scenario
@@ -76,9 +76,8 @@ global {
 // ----------------------------------------------------------------------
 experiment explore_scenario4 mode: batch until: end_of_sim repeat: 20 keep_seed: true {
     parameter "Practice Strategy" var: possible_practices <- [STRAT_SPOT_MIDDLEMEN::1.0] among: [
-        [STRAT_SPOT_MIDDLEMEN::1.0],                        // 100% Spot Market (Middlemen)
-        [STRAT_COOP_CONTRACT::1.0],                         // 100% Formal Cooperative Contract
-        [STRAT_SPOT_MIDDLEMEN::0.5, STRAT_COOP_CONTRACT::0.5] // 50/50 Mix to track endogenous farmer adoption rate
+        [STRAT_SPOT_MIDDLEMEN::1.0], // 100% Spot Market (Middlemen)
+        [STRAT_COOP_CONTRACT::1.0]   // 100% Formal Cooperative Off-take Contract
     ];
     parameter "Market Scenario" var: market_scenario among: [STANDARD_MARKET, INPUT_PRICE_SHOCK_30];
     parameter "Province" var: province among: [DONG_THAP, AN_GIANG, VINH_LONG];
@@ -94,6 +93,6 @@ experiment explore_scenario4 mode: batch until: end_of_sim repeat: 20 keep_seed:
 	parameter use_dynamic_market var:use_dynamic_market init: true explore: false;
 	
 	init { 
-		gama.pref_parallel_threads <- 20;
+		gama.pref_parallel_threads <- 8;
 	}
 }

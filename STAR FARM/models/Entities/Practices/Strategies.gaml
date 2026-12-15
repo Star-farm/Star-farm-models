@@ -37,6 +37,9 @@ species Agricultural_strategy virtual: false {
 	float perennial_net_income_bonus <- 0.0;
 	
 	
+	// Scenario 3 - Dynamic Land-Use Conversion attribute
+	bool allow_salinity_shift <- false; // true = Plot shifts dynamically to Rice-Shrimp if canal salinity > 4 g/L for > 10 consecutive days
+
 	// Scenario 4 - Commercialization & Value Chain attributes
 	bool has_cooperative_contract <- false; // false = Spot market (middlemen), true = Formal cooperative off-take contract
 	float quality_price_premium <- 0.0;     // e.g., 0.10 for +10% price premium on certified 1Mha / agroecological products

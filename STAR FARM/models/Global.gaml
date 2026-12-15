@@ -114,8 +114,12 @@ global {
 		
 		if (not file_exists(output_file_day)) { 
 			do write_header_day();
-        	do write_header_season();
-        	do write_header_year(); 
+		}
+		if (not file_exists(output_file_season)) {
+			do write_header_season();
+		}
+		if (not file_exists(output_file_year)) {
+			do write_header_year(); 
 		}
         
     }
@@ -133,29 +137,29 @@ global {
     }
 
     action write_header_season() {
-        if (save_results and not empty(seasonal_indicators)) {
+        if (save_results and not empty(seasonal_indicators) and not file_exists(output_file_season)) {
             string header <- "id_sim,year,month,day,seed";
             list<Indicator> seasonal_inds <- seasonal_indicators.values;
             loop ind over: seasonal_inds { header <- header + "," + ind.name; }
            	header <- header + "\n";
-            save header to: output_file_season format: "text" rewrite: mode_batch;
+            save header to: output_file_season format: "text" rewrite: false;
         }
-        if (save_yield_income_per_plots) {
+        if (save_yield_income_per_plots and not file_exists(output_file_plot_yield_income)) {
         	string header <- "type,id_sim,year,month,day,seed";
         	loop i from: 0 to: length(plots_shapefile.contents) -1  { header <- header + "," + i; }
         	header <- header + "\n";
-            save header to: output_file_plot_yield_income format: "text" rewrite: mode_batch;
+            save header to: output_file_plot_yield_income format: "text" rewrite: false;
            
         }
     }
 
     action write_header_year() {
-        if (save_results and not empty(yearly_indicators)) {
+        if (save_results and not empty(yearly_indicators) and not file_exists(output_file_year)) {
             string header <- "id_sim,year,month,day,seed";
             list<Indicator> yearly_inds <- yearly_indicators.values;
             loop ind over: yearly_inds { header <- header + "," + ind.name; }
             header <- header + "\n";
-            save header to: output_file_year format: "text" rewrite: mode_batch;
+            save header to: output_file_year format: "text" rewrite: false;
         }
     }
 	
@@ -300,6 +304,13 @@ global {
 			}
 			row_prod <- row_prod + "\n";
 			save row_prod to: output_file_plot_yield_income format: "text" rewrite: false;
+
+			string row_pract <- "practice," + int(self) + "," + current_date.year + "," + current_date.month + "," + current_date.day + "," + seed;
+			ask Plot {
+				row_pract <- row_pract + "," + the_farmer.practice.id;
+			}
+			row_pract <- row_pract + "\n";
+			save row_pract to: output_file_plot_yield_income format: "text" rewrite: false;
 		}
     }
 

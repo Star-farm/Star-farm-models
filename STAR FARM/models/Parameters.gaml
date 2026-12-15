@@ -276,8 +276,8 @@ global {
     float labor_land_prep_hours_meca <- 7.0; // ~1 day of hard work per ha
    
     // Manual field maintenance: weeding by hand, picking golden apple snails, rat catching
-    float labor_pest_management_hours <- 14.0; // ~3 days spread over the season
-    float labor_IMP_pest_management_hours <- 34.0; // IPM -> require more time
+    float labor_pest_management_hours <- 14.0; // ~2 days spread over the season
+    float labor_IMP_pest_management_hours <- 20.0; // IPM -> +6h/ha seasonal field scouting (~30 min/week)
      
     // --- SOWING ---
  	//  include seed soaking, incubation (24-48h process), transport, and broadcasting

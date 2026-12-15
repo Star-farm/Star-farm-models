@@ -275,7 +275,7 @@ species Avg_profit_margin parent: Indicator {
 	
 	action compute_value() {
 		if empty(active_farmers) { value <- 0.0; }
-		else { value <- mean(active_farmers collect (float(each.profit_net) / float(max(1.0, each.revenue)) * 100)); }
+		else { value <- mean(active_farmers collect max(-100.0, (float(each.profit_net) / float(max(1.0, each.revenue)) * 100.0))); }
 	}
 }
 
@@ -522,9 +522,8 @@ species Avg_pesticide_applications parent: Indicator {
 	bool critic_lower <- false;
 	
 	action compute_value() {
-		list<Plot> rice_plots <- active_plots where not(each.last_harvest_was_aqua);
-		if empty(rice_plots) { value <- 0.0; }
-		else { value <- mean(rice_plots collect each.pesticide_count); }
+		if empty(active_plots) { value <- 0.0; }
+		else { value <- mean(active_plots collect (each.last_harvest_was_aqua ? 0.0 : float(each.pesticide_count))); }
 	}
 }
 
@@ -539,9 +538,8 @@ species Avg_fertilizer_usage parent: Indicator {
 	bool critic_lower <- false;
 	
 	action compute_value() {
-		list<Plot> rice_plots <- active_plots where not(each.last_harvest_was_aqua);
-		if empty(rice_plots) { value <- 0.0; }
-		else { value <- mean(rice_plots collect each.total_fertilizer_applied); }
+		if empty(active_plots) { value <- 0.0; }
+		else { value <- mean(active_plots collect (each.last_harvest_was_aqua ? 0.0 : each.total_fertilizer_applied)); }
 	}
 }
 
@@ -577,9 +575,9 @@ species Gini_index parent: Indicator {
 
     
     action compute_value() {
-    list<float> farmer_profit <- Farmer collect each.yearly_profit;
+        list<float> farmer_profit <- Farmer collect max(0.0, each.yearly_profit);
 	    if empty(farmer_profit) or (mean(farmer_profit) <= 0.0) { 
-	        value <- 0.0; // Avoid meaningless negative Gini under systemic loss
+	        value <- 0.0; // Bounded in [0, 1]; deficit incidence is tracked separately by Bankruptcy Risk
 	    } else { 
 	        value <- gini(farmer_profit); 
 	    }
@@ -645,7 +643,7 @@ species Coefficient_of_variation parent: Indicator {
         if empty(farmer_profit) { value <- 0.0; }
         else {
             float avg_profit <- mean(farmer_profit);
-            value <- (avg_profit = 0.0) ? 0.0 : (mean_deviation(farmer_profit) / avg_profit);
+            value <- (abs(avg_profit) < 1.0) ? 0.0 : (mean_deviation(farmer_profit) / abs(avg_profit));
         }
     }
 }
@@ -685,6 +683,26 @@ species Avg_pumping_fuel_ghg parent: Indicator {
         if empty(active_plots) { value <- 0.0; }
         else {
             value <- mean(active_plots collect (each.total_water_pumped * 0.45));
+        }
+    }
+}
+
+// 3. Part de la surface provinciale ayant basculé dynamiquement en Riz-Crevette (Scénario 3)
+species Shifted_rice_shrimp_area parent: Indicator {
+    string name <- "Rice-Shrimp Area";
+    string legend <- "Area Shifted to Rice-Shrimp";
+    string unit <- "% area";
+    string category <- ADAPTATION_RESILIENCE;
+    bool is_seasonal <- true;
+    int float_precision <- 1;
+
+    action compute_value() {
+        float total_area <- Plot sum_of each.surface_in_ha;
+        if (total_area <= 0.0) {
+            value <- 0.0;
+        } else {
+            float shifted_area <- (Plot where each.has_shifted_to_shrimp) sum_of each.surface_in_ha;
+            value <- (shifted_area / total_area) * 100.0;
         }
     }
 }

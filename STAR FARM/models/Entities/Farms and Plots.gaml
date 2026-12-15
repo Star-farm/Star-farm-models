@@ -346,26 +346,40 @@ species Plot {
 	
 	// Dynamic salinity threshold tracking for Scenario 3 land-use conversion
 	int consecutive_high_salinity_days <- 0;
+	bool pending_shift_to_shrimp <- false;
 	bool has_shifted_to_shrimp <- false;
+	int year_shifted_to_shrimp <- -1;
 
 	/**
 	 * Reflex: check_salinity_threshold_shift 
 	 * If canal water salinity exceeds 4 g/L for more than 10 consecutive days during the dry season,
-	 * the plot shifts dynamically from continuous rice to a Rice-Shrimp-Pineapple rotation.
+	 * the plot shifts dynamically from continuous rice to a pure Rice-Shrimp (lua-tom) rotation.
 	 */
-	reflex check_salinity_threshold_shift when: adpatative_to_shrimp and not has_shifted_to_shrimp and ("Rice_Shrimp_Pineapple" in practices.keys) {
-		// Evaluate raw canal salinity (before polder gate attenuation)
-		float raw_canal_salinity <- my_cell.salinity_level / max(0.1, (1.0 - my_cell.current_protection_coefficient));
-		
-		if (raw_canal_salinity > 4.0) {
-			consecutive_high_salinity_days <- consecutive_high_salinity_days + 1;
-		} else {
-			consecutive_high_salinity_days <- 0;
+	reflex check_salinity_threshold_shift when: (adpatative_to_shrimp or the_farmer.practice.allow_salinity_shift) and not has_shifted_to_shrimp and (STRAT_RICE_SHRIMP_ROTATION in practices.keys) {
+		if (not pending_shift_to_shrimp) {
+			// Evaluate secondary canal salinity (accounting for partial regional tidal-sluice attenuation before field ring-dykes)
+			float raw_canal_salinity <- my_cell.salinity_level / max(0.1, (1.0 - my_cell.current_protection_coefficient));
+			float effective_canal_salinity <- raw_canal_salinity * (1.0 - 0.5 * my_cell.local_protection_coefficient);
+			
+			if (effective_canal_salinity > 4.0) {
+				consecutive_high_salinity_days <- consecutive_high_salinity_days + 1;
+			} else {
+				consecutive_high_salinity_days <- 0;
+			}
+
+			if (consecutive_high_salinity_days > 10) {
+				pending_shift_to_shrimp <- true;
+			}
 		}
 
-		if (consecutive_high_salinity_days > 10) {
+		// Execute the strategy switch cleanly as soon as the plot is between seasons
+		if (pending_shift_to_shrimp and associated_crop = nil and not the_farmer.ended_year) {
+			pending_shift_to_shrimp <- false;
 			has_shifted_to_shrimp <- true;
-			Agricultural_strategy target_strat <- practices["Rice_Shrimp_Pineapple"];
+			year_shifted_to_shrimp <- current_date.year;
+			date_sowing_ok <- false;
+			date_aqua_stocking_ok <- false;
+			Agricultural_strategy target_strat <- practices[STRAT_RICE_SHRIMP_ROTATION];
 			if (target_strat != nil) {
 				the_farmer.practice <- target_strat;
 				int rice_s <- (target_strat.sowing != nil) ? length(target_strat.sowing.implementation_days) : 0;

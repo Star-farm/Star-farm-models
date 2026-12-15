@@ -1,5 +1,5 @@
 /**
-* Name: Strategy Scenario 1
+* Name: Strategy Scenario 2
 * Author: patricktaillandier
 * Tags: 
 */
@@ -10,31 +10,31 @@ import "Strategies.gaml"
 
 
 global {
+	// Strategies IDs tested in Scenario 2 (ceteris paribus: only crop protection decision rule changes)
 	string STRAT_BAU_PREVENTIVE <- "BAU_Preventive";
-    string STRAT_1M5R_ADAPTIVE <- "Sust_1M5R_Adaptive";
-	
+    string STRAT_BAU_ADAPTIVE <- "BAU_Adaptive";
 }
  
  
- /**
- * Scenario 2 - Branch A (Baseline 3 Seasons): 
- * Continuous Flooding (CF), High Nitrogen, and Preventive Spraying (Calendar-based)
+/**
+ * Scenario 2 - Branch A (Preventive / Calendar): 
+ * 3 intensive rice cycles under standard BAU management (OM18, CF irrigation, manual seeding, BAU N)
+ * with prophylactic calendar-based chemical spraying.
  */
 species BAU_Intensive_Preventive parent: Agricultural_strategy {
     string id <- STRAT_BAU_PREVENTIVE;
-    string short_name <- "BAU 3S (CF + Preventive Spray)";
-    rgb color <- rgb("#e74c3c"); // 
+    string short_name <- "Branch A: Preventive Spray (Calendar)";
+    rgb color <- rgb("#e74c3c");
 
     init {
-        // 3 Intensive rice cycles (Dong-Xuan, He-Thu, Thu-Dong)
-        map<int, bool> sowing_calendar <- [320::true, 105::false, 210::false];
+        // 3 Intensive rice cycles aligned with calibrated Dong Thap 3-season calendar (DOY 320, 95, 215)
+        map<int, bool> sowing_calendar <- [int(season_spring_3s)::true, int(season_autumn_3s)::false, int(season_winter_3s)::false];
         
-        // Standard seed rate (certified = false)
         sowing <- world.create_sowing_practice(Cultivar first_with (each.name = "OM18"), sowing_calendar, false);
         harvesting <- world.create_harvesting_practice(false);
 
         ask world {
-            do add_CF_practice(myself); // Continuous Flooding -> High Methane emissions
+            do add_CF_practice(myself);
 
             map<int, float> ftr; 
             map<int, float> fta; 
@@ -46,54 +46,55 @@ species BAU_Intensive_Preventive parent: Agricultural_strategy {
                 fta[s_day] <- bau_nitrogen_goal * fert_targets_coeff_3_seasons[i];
                 
                 // Preventive / Prophylactic strategy: 
-                // A negative threshold guarantees spraying strictly based on the calendar cooldown, ignoring pest density
+                // Negative threshold guarantees fixed calendar spraying every cooldown period, ignoring pest density
                 pta[s_day] <- -1.0;
             }
             
-            // Standard Nitrogen dosage
             do add_input_use_practice(cp: myself, trigger_thresholds_: ftr, base_dose_: bau_n_dose_amount, targets: fta, mech: false);
-            
-            // Preventive pesticides: is_biological = false, IPM = false
             do add_pesticide_practice(myself, pta, false, false);
-            
-            do add_fallow_practice(myself, fallow_day);
         }
         do initialize();
     }
 }
 
 /**
- * Scenario 2 - Branch B (1Mha Programme / 1M5R): 
- * AWD, -20% Nitrogen (SSNM), Low Seed Rate, and Adaptive Spraying (Threshold-based)
+ * Scenario 2 - Branch B (Adaptive / Threshold): 
+ * Strictly identical BAU management (OM18, CF irrigation, manual seeding, BAU N, no straw collection, manual spray),
+ * changing ONLY the crop protection rule to threshold-based spraying (IPM scouting & economic damage threshold).
  */
-species Sust_1M5R_Adaptive parent: Agricultural_strategy {
-    string id <- STRAT_1M5R_ADAPTIVE;
-    string short_name <- "1M5R 3S (AWD + Adaptive Spray)";
+species BAU_Intensive_Adaptive parent: Agricultural_strategy {
+    string id <- STRAT_BAU_ADAPTIVE;
+    string short_name <- "Branch B: Adaptive Spray (Threshold)";
     rgb color <- rgb(46, 204, 113);
 
     init {
-        map<int, bool> sowing_calendar <- [320::true, 105::false, 210::false];
+        // Identical calibrated 3-season rice calendar (DOY 320, 95, 215)
+        map<int, bool> sowing_calendar <- [int(season_spring_3s)::true, int(season_autumn_3s)::false, int(season_winter_3s)::false];
+        // Agronomic IPM Economic Damage Thresholds across the 3 seasons (12% to 20% pest load, avoiding severe S3 yield loss)
+        list<float> ipm_seasonal_thresholds <- [0.12, 0.16, 0.20];
         
-        // Low seed rate (<80kg/ha) simulated via mechanical = true
-        sowing <- world.create_sowing_practice(Cultivar first_with (each.name = "OM18"), sowing_calendar, true);
-        harvesting <- world.create_harvesting_practice(true);
+        sowing <- world.create_sowing_practice(Cultivar first_with (each.name = "OM18"), sowing_calendar, false);
+        harvesting <- world.create_harvesting_practice(false);
 
         ask world {
-            do add_AWD_practice(myself); // Alternate Wetting & Drying -> GHG Mitigation
+            do add_CF_practice(myself);
 
             map<int, float> ftr; 
             map<int, float> fta; 
             map<int, float> pta;
+            
             loop i from: 0 to: length(sowing_calendar) - 1 {
                 int s_day <- sowing_calendar.keys[i];
-                ftr[s_day] <- sust_n_trigger_threshold * fert_trigger_thresholds_coeff_3_seasons[i];
-                fta[s_day] <- (bau_nitrogen_goal * 0.8) * fert_targets_coeff_3_seasons[i];
-                pta[s_day] <- sust_pesticide_threshold * pesticide_thresholds_3_seasons[i];
+                ftr[s_day] <- bau_n_trigger_threshold * fert_trigger_thresholds_coeff_3_seasons[i];
+                fta[s_day] <- bau_nitrogen_goal * fert_targets_coeff_3_seasons[i];
+                
+                // Adaptive / Threshold-based strategy:
+                // Spraying triggered exclusively when pest load crosses the seasonal economic damage threshold
+                pta[s_day] <- ipm_seasonal_thresholds[i];
             }
             
-            do add_input_use_practice(cp: myself, trigger_thresholds_: ftr, base_dose_: (bau_n_dose_amount * 0.8), targets: fta, mech: false);
-            do add_pesticide_practice(myself, pta, true, true);
-            do add_fallow_practice(myself, fallow_day);
+            do add_input_use_practice(cp: myself, trigger_thresholds_: ftr, base_dose_: bau_n_dose_amount, targets: fta, mech: false);
+            do add_pesticide_practice(myself, pta, false, true);
         }
         do initialize();
     }

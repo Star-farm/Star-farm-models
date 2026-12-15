@@ -39,6 +39,7 @@ species Market {
     map<int,float> r_water;           // Pumping Energy Price
     map<int,float> r_labor;           // Labor Wage Ratio
     map<int,float> r_mech;            // Mechanization/Fuel Ratio
+    map<int,float> r_inflation_baseline; // Cumulative general inflation index (preserves real purchasing power of floor contracts)
     
     // Aquaculture-specific price ratios
     map<int,float> r_aqua;            // Aquaculture Output Price (Shrimp/Fish)
@@ -173,7 +174,13 @@ species Market {
 		        float aqua_rev <- (actual_sold_yield * 1000.0) * aqua_prices[last_aqua_variety];
 		        the_farmer.revenue <- the_farmer.revenue + aqua_rev;
 		    } else if (last_variety != nil) {
-		        float rice_rev <- (actual_sold_yield * 1000.0) * prices[last_variety];
+		        float effective_rice_price <- prices[last_variety];
+		        if (the_farmer.practice.has_cooperative_contract) { 
+		            float inf_idx <- (current_date.year in myself.r_inflation_baseline.keys) ?  myself.r_inflation_baseline[current_date.year] : 1.0;
+		            float floor_price <- last_variety.rice_market_price * the_farmer.practice.guaranteed_floor_multiplier * inf_idx;
+		            effective_rice_price <- max(effective_rice_price, floor_price);
+		        }
+		        float rice_rev <- (actual_sold_yield * 1000.0) * effective_rice_price;
 		        if (is_high_humidity) {
 		            rice_rev <- rice_rev * grain_quality_discount_factor;
 		        }
@@ -276,6 +283,7 @@ species Market {
 		bool first_y <- not(prev_year in r_crop.keys);
 		
         // 1. Update general ratios
+        r_inflation_baseline[year] <- first_y ? 1.0 : (r_inflation_baseline[prev_year] * (1.0 + global_inflation));
         r_crop[year] <- calculate_ratio(first_y ? 1.0 : r_crop[prev_year], trend_crop, corr_crop, volatility_crop, world_shock);
         r_seeds[year] <- calculate_ratio(first_y ? 1.0 : r_seeds[prev_year], trend_seeds, corr_seeds, volatility_seeds, world_shock);
         r_fertilizer[year] <- calculate_ratio(first_y ? 1.0 : r_fertilizer[prev_year], trend_fertilizer, corr_fertilizer, volatility_fertilizer, world_shock);
